@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .controls {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .filter-container {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 12px 24px;
+            border: 2px solid #3498db;
+            background: white;
+            color: #3498db;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: #3498db;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .search-container {
+            position: relative;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 20px 12px 50px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: #3498db;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #777;
+        }
+
+        .staff-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            padding: 30px;
+        }
+
+        .staff-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid #f0f0f0;
+        }
+
+        .staff-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .location-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .staff-image {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            border: 4px solid white;
+            object-fit: cover;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .staff-name {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .staff-position {
+            font-size: 1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        .responsibility {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3498db;
+        }
+
+        .responsibility h4 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .responsibility p {
+            color: #555;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px;
+            border-radius: 8px;
+            transition: background 0.3s ease;
+        }
+
+        .contact-item:hover {
+            background: #f8f9fa;
+        }
+
+        .contact-icon {
+            width: 20px;
+            height: 20px;
+            color: #3498db;
+        }
+
+        .contact-link {
+            text-decoration: none;
+            color: #555;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .contact-link:hover {
+            color: #3498db;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #777;
+        }
+
+        .no-results h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #999;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .filter-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .filter-btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+
+            .staff-grid {
+                grid-template-columns: 1fr;
+                padding: 20px;
+                gap: 20px;
+            }
+
+            .controls {
+                padding: 20px;
+            }
+
+            .card-header {
+                padding: 15px;
+            }
+
+            .staff-image {
+                width: 80px;
+                height: 80px;
+            }
+
+            .staff-name {
+                font-size: 1.2rem;
+            }
+
+            .card-body {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .staff-grid {
+                padding: 15px;
+            }
+
+            .controls {
+                padding: 15px;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Staff Management System</h1>
+          <p>Siya Furniture -  All Staff Data</p>
+        </div>
+
+        <div class="controls">
+            <div class="filter-container">
+                <button class="filter-btn active" onclick="filterStaff('all')">All Staff</button>
+                <button class="filter-btn" onclick="filterStaff('chitwan')">Chitwan</button>
+                <button class="filter-btn" onclick="filterStaff('gaindakot')">Gaindakot</button>
+                
+                <div class="search-container">
+                    <div class="search-icon">🔍</div>
+                    <input type="text" class="search-input" placeholder="Search staff..." onkeyup="searchStaff()">
+                </div>
+            </div>
+        </div>
+
+        <div class="staff-grid" id="staffGrid">
+            <!-- Staff cards will be generated here -->
+        </div>
+
+        <div class="no-results" id="noResults" style="display: none;">
+            <h3>No staff found</h3>
+            <p>Try adjusting your search or filter criteria</p>
+        </div>
+    </div>
+
+    <script>
+        // Staff data
+        const staffData = [
+            {
+                id: 1,
+                name: "Ram Bahadur Thapa",
+                position: "Branch Manager",
+                location: "chitwan",
+                phone: "+977-9841234567",
+                email: "ram.thapa@company.com",
+                facebook: "ram.thapa.official",
+                image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
+                responsibility: "Overall branch operations, team leadership, client relations, strategic planning and business development"
+            },
+            {
+                id: 2,
+                name: "Sita Kumari Sharma",
+                position: "Senior Accountant",
+                location: "chitwan",
+                phone: "+977-9851234568",
+                email: "sita.sharma@company.com",
+                facebook: "sita.sharma.acc",
+                image: "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face",
+                responsibility: "Financial reporting, budget management, tax compliance, audit coordination and financial analysis"
+            },
+            {
+                id: 3,
+                name: "Hari Krishna Poudel",
+                position: "Marketing Executive",
+                location: "gaindakot",
+                phone: "+977-9861234569",
+                email: "hari.poudel@company.com",
+                facebook: "hari.marketing",
+                image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face",
+                responsibility: "Market research, promotional campaigns, client acquisition, brand management and social media marketing"
+            },
+            {
+                id: 4,
+                name: "Maya Gurung",
+                position: "HR Specialist",
+                location: "chitwan",
+                phone: "+977-9871234570",
+                email: "maya.gurung@company.com",
+                facebook: "maya.hr.specialist",
+                image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face",
+                responsibility: "Employee recruitment, training coordination, policy implementation, employee welfare and performance management"
+            },
+            {
+                id: 5,
+                name: "Prakash Adhikari",
+                position: "IT Support",
+                location: "gaindakot",
+                phone: "+977-9881234571",
+                email: "prakash.adhikari@company.com",
+                facebook: "prakash.tech",
+                image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&h=150&fit=crop&crop=face",
+                responsibility: "System maintenance, technical support, software updates, network management and data backup operations"
+            },
+            {
+                id: 6,
+                name: "Kamala Devi Rai",
+                position: "Customer Service",
+                location: "chitwan",
+                phone: "+977-9891234572",
+                email: "kamala.rai@company.com",
+                facebook: "kamala.customercare",
+                image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=face",
+                responsibility: "Customer support, complaint resolution, service quality assurance, client feedback management"
+            },
+            {
+                id: 7,
+                name: "Bikash Tamang",
+                position: "Sales Manager",
+                location: "gaindakot",
+                phone: "+977-9801234573",
+                email: "bikash.tamang@company.com",
+                facebook: "bikash.sales.manager",
+                image: "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&h=150&fit=crop&crop=face",
+                responsibility: "Sales strategy development, team management, target achievement, client relationship building"
+            },
+            {
+                id: 8,
+                name: "Sunita Shrestha",
+                position: "Administrative Assistant",
+                location: "chitwan",
+                phone: "+977-9811234574",
+                email: "sunita.shrestha@company.com",
+                facebook: "sunita.admin",
+                image: "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=150&h=150&fit=crop&crop=face",
+                responsibility: "Office administration, document management, appointment scheduling, inventory management"
+            }
+        ];
+
+        let currentFilter = 'all';
+
+        // Initialize the page
+        function init() {
+            renderStaff(staffData);
+        }
+
+        // Render staff cards
+        function renderStaff(staff) {
+            const staffGrid = document.getElementById('staffGrid');
+            const noResults = document.getElementById('noResults');
+            
+            if (staff.length === 0) {
+                staffGrid.style.display = 'none';
+                noResults.style.display = 'block';
+                return;
+            }
+            
+            staffGrid.style.display = 'grid';
+            noResults.style.display = 'none';
+            
+            staffGrid.innerHTML = staff.map(person => `
+                <div class="staff-card fade-in">
+                    <div class="card-header">
+                        <div class="location-badge">${person.location}</div>
+                        <img src="${person.image}" alt="${person.name}" class="staff-image">
+                        <div class="staff-name">${person.name}</div>
+                        <div class="staff-position">${person.position}</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="responsibility">
+                            <h4>Responsibility</h4>
+                            <p>${person.responsibility}</p>
+                        </div>
+                        <div class="contact-info">
+                            <div class="contact-item">
+                                <div class="contact-icon">📞</div>
+                                <a href="tel:${person.phone}" class="contact-link">${person.phone}</a>
+                            </div>
+                            <div class="contact-item">
+                                <div class="contact-icon">📧</div>
+                                <a href="mailto:${person.email}" class="contact-link">${person.email}</a>
+                            </div>
+                            <div class="contact-item">
+                                <div class="contact-icon">📘</div>
+                                <a href="https://facebook.com/${person.facebook}" target="_blank" class="contact-link">${person.facebook}</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filter staff by location
+        function filterStaff(location) {
+            currentFilter = location;
+            
+            // Update button states
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            applyFilters();
+        }
+
+        // Search staff
+        function searchStaff() {
+            currentSearch = event.target.value.toLowerCase();
+            applyFilters();
+        }
+
+        // Apply both filter and search
+        function applyFilters() {
+            let filtered = staffData;
+            
+            // Apply location filter
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(person => person.location === currentFilter);
+            }
+            
+            // Apply search filter
+            if (currentSearch) {
+                filtered = filtered.filter(person => 
+                    person.name.toLowerCase().includes(currentSearch) ||
+                    person.position.toLowerCase().includes(currentSearch) ||
+                    person.responsibility.toLowerCase().includes(currentSearch)
+                );
+            }
+            
+            renderStaff(filtered);
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
